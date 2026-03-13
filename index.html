@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kantin SMK Pelangi</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Eksternal -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">KANTIN<span>SMK PELANGI</span></div>
+      <div class="date-badge">
+        <strong id="dateDisplay">—</strong>
+        <span id="timeDisplay">—</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('siswa')">👤 Siswa</button>
+      <button class="tab" onclick="switchTab('kasir')">🧾 Kasir</button>
+    </div>
+
+    <!-- SISWA PAGE -->
+    <div class="page active" id="page-siswa">
+      <div class="queue-display">
+        <div class="queue-label">Sedang Dilayani</div>
+        <div class="current-number" id="currentServing">—</div>
+        <div class="queue-sub">Antrian menunggu: <span id="waitingCount">0</span> orang</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statWaiting">0</div>
+          <div class="stat-label">Menunggu</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statDone">0</div>
+          <div class="stat-label">Selesai</div>
+        </div>
+      </div>
+
+      <div class="take-form">
+        <div class="form-title">⚡ Ambil Nomor Antrian</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nama</label>
+            <input type="text" id="inputName" placeholder="Nama kamu..." maxlength="30">
+          </div>
+          <div class="form-group">
+            <label>Kelas</label>
+          <select id="inputClass">
+            <option value="">Pilih kelas</option>
+            <option>10 tkj</option><option>11 tkj</option><option>12tkj</option><option>10 tab</option><option>11tab</option>
+            <option>12 tab</option><option>10 tkr</option><option>11tkr</option> <option>10 titl&dpib</option>
+            <option>11 titl&dpib</option> <option>12 titl&dpib</option>
+            <option>12tkr</option> 
+            <option>Guru</option>
+          </select>
+          </div>
+        </div>
+        <button class="btn-take" id="btnTake" onclick="takeNumber()">AMBIL NOMOR ANTRIAN</button>
+      </div>
+
+      <div class="queue-list">
+        <div class="queue-list-header">
+          <span>Daftar Antrian Hari Ini</span>
+          <span id="queueDate">—</span>
+        </div>
+        <div id="queueListBody">
+          <div class="no-queue">Belum ada antrian hari ini</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KASIR PAGE -->
+    <div class="page" id="page-kasir">
+      <div id="kasirDisplay">
+        <div class="no-queue">Belum ada antrian aktif</div>
+      </div>
+
+      <div class="kasir-btns" id="kasirBtns" style="display:none">
+        <button class="btn-done" onclick="markDone()">✅ Selesai</button>
+        <button class="btn-skip" onclick="skipCurrent()">⏭ Skip</button>
+      </div>
+
+      <button class="btn-next" onclick="callNext()">📢 PANGGIL ANTRIAN BERIKUTNYA</button>
+
+      <hr class="divider">
+
+      <div class="queue-list">
+        <div class="queue-list-header">
+          <span>Monitor Antrian</span>
+          <span id="kasirQueueDate">—</span>
+        </div>
+        <div id="kasirListBody">
+          <div class="no-queue">Belum ada antrian</div>
+        </div>
+      </div>
+
+      <button class="btn-reset" onclick="promptReset()">🗑 Reset Antrian Hari Ini</button>
+    </div>
+  </div>
+
+  <!-- Popup Password -->
+  <div class="pw-popup" id="pwPopup">
+    <div class="pw-box">
+      <div class="pw-title">🔐 Konfirmasi Reset</div>
+      <div class="pw-sub">Masukkan password untuk mereset antrian</div>
+      <div class="pw-input-wrap">
+        <input type="password" id="pwInput" placeholder="Password..." onkeydown="if(event.key==='Enter') confirmReset()">
+        <button class="pw-toggle" onclick="togglePwVisibility()">👁</button>
+      </div>
+      <div class="pw-error" id="pwError"></div>
+      <div class="pw-btns">
+        <button class="pw-btn-confirm" onclick="confirmReset()">Konfirmasi</button>
+        <button class="pw-btn-cancel" onclick="closePwPopup()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Tiket -->
+  <div class="ticket-popup" id="ticketPopup">
+    <div class="ticket">
+      <div class="ticket-header">Nomor Antrian Kamu</div>
+      <div class="ticket-number" id="ticketNum">0</div>
+      <div class="ticket-info">
+        <strong id="ticketName">—</strong><br>
+        <span id="ticketClass">—</span><br>
+        <span id="ticketDateInfo">—</span>
+      </div>
+      <div class="ticket-warning">
+        ⚠️ Tiket hanya berlaku hari ini.<br>
+        Jika tidak hadir saat dipanggil, antrian akan di-skip!
+      </div>
+      <button class="btn-close-ticket" onclick="closeTicket()">Mengerti, Tutup</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- JavaScript Eksternal -->
+  <script src="script.js"></script>
+</body>
+</html>
